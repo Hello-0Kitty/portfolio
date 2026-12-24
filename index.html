@@ -236,5 +236,42 @@ bind=()=>{
 };
 }
 // PREVIEWS END
+// FIXES START
+{
+const cardBefore=card, bindBefore=bind;
+const full=u=>!u||/^https?:\/\//i.test(u)?u:'https://'+u;
+document.head.insertAdjacentHTML('beforeend',`<style>
+.two a small{transition:color .2s}.two a:hover small,.two a:focus-visible small{color:#b83266}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--wine);color:#fff;padding:14px 24px;border-radius:30px;z-index:9;animation:pop 3s forwards}
+@keyframes pop{0%{opacity:0;translate:0 20px}10%,85%{opacity:1;translate:0 0}100%{opacity:0}}
+#entry.fresh{animation:fresh .8s ease}
+@keyframes fresh{from{opacity:0;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){#toast,#entry.fresh{animation:none}}
+</style>`);
+card=x=>{
+  const video=(x.video||'').trim();
+  const playable=/(?:youtu\.be\/|v=|shorts\/)[\w-]{11}|vimeo\.com\/\d+/.test(video);
+  const extra=video&&!playable&&safe(full(video))?`<p><a class="doc" href="${safe(full(video))}" target="_blank">Visit link ↗</a></p>`:'';
+  return cardBefore(x).replace(/<\/article>$/,()=>extra+'</article>');
+};
+bind=()=>{
+  bindBefore();
+  const form=document.getElementById('entry'); if(!form)return;
+  const submit=form.onsubmit;
+  form.onsubmit=async ev=>{
+    ev.preventDefault();
+    const pending=form.querySelector('#lurl');
+    if(pending&&pending.value.trim()) form.querySelector('#ladd').click();
+    await submit(ev);
+    if(form.isConnected) return; // not saved
+    const next=document.getElementById('entry');
+    next.classList.add('fresh'); next.scrollIntoView({behavior:'smooth'});
+    document.getElementById('toast')?.remove();
+    document.body.insertAdjacentHTML('beforeend','<div id="toast" role="status">✓ Entry saved. Ready for a new one.</div>');
+    setTimeout(()=>document.getElementById('toast')?.remove(),3000);
+  };
+};
+}
+// FIXES END
 load();
 </script></body></html>
