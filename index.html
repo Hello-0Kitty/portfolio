@@ -273,5 +273,44 @@ bind=()=>{
 };
 }
 // FIXES END
+// PORTRAIT START
+{
+const bindEarlier=bind;
+bind=()=>{
+  bindEarlier();
+  const form=document.getElementById('profile'); if(!form)return;
+  const file=form.querySelector('[type=file]');
+  file.closest('label').insertAdjacentHTML('beforebegin','<small>Your portrait</small><div class="item"><img class="thumb" id="face" alt="Portrait preview"><span id="status" style="flex:1"></span><button type="button" class="btn" id="unface">Remove</button></div>');
+  const face=form.querySelector('#face'), status=form.querySelector('#status'), remove=form.querySelector('#unface');
+  let removed=false;
+  const show=(src,text)=>{
+    face.style.display=remove.style.display=src?'':'none';
+    if(src) face.src=src;
+    status.textContent=text;
+  };
+  const current=data.profile.photo;
+  show(current, current?'Saved and showing on your site':'No portrait yet');
+  file.onchange=()=>{
+    const chosen=file.files[0]; if(!chosen)return;
+    removed=false; show(URL.createObjectURL(chosen),'Not saved yet. Click Save profile.');
+  };
+  remove.onclick=()=>{ removed=true; file.value=''; show('','Will be removed when you click Save profile.'); };
+  const submit=form.onsubmit;
+  form.onsubmit=async ev=>{
+    ev.preventDefault();
+    const before=data.profile;
+    if(removed) data.profile={...before,photo:''};
+    try{ await submit(ev) }finally{ if(form.isConnected) data.profile=before }
+    if(form.isConnected) return; // not saved
+    const next=document.getElementById('profile');
+    next.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:800,easing:'ease'});
+    next.scrollIntoView({behavior:'smooth'});
+    document.getElementById('toast')?.remove();
+    document.body.insertAdjacentHTML('beforeend','<div id="toast" role="status">✓ Profile saved.</div>');
+    setTimeout(()=>document.getElementById('toast')?.remove(),3000);
+  };
+};
+}
+// PORTRAIT END
 load();
 </script></body></html>
