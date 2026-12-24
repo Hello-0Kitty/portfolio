@@ -312,5 +312,31 @@ bind=()=>{
 };
 }
 // PORTRAIT END
+// TEXT START
+{
+const renderBefore=render;
+document.head.insertAdjacentHTML('beforeend','<style>.words{margin-bottom:16px}.words h3{font-size:28px;margin:24px 0 8px;color:var(--ink)}.words p{white-space:pre-line;margin:0 0 16px}.about .words p{font:20px/1.6 "Cormorant Garamond",serif;color:var(--mute)}</style>');
+const format=(old,text)=>{
+  text=(text||'').replace(/\r/g,'').trim();
+  if(!old||!text) return;
+  const words=document.createElement('div'); words.className='words';
+  let para=[];
+  const add=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;words.append(el)};
+  const flush=()=>{if(para.length)add('p',para.join('\n'));para=[]};
+  text.split('\n').forEach(line=>{
+    if(line.startsWith('#')){flush();add('h3',line.replace(/^#+\s*/,''))}
+    else if(!line.trim())flush();
+    else para.push(line);
+  });
+  flush();
+  old.replaceWith(words);
+};
+render=()=>{
+  renderBefore();
+  format(app.querySelector('.hero h1 + p'),data.profile.intro);
+  format(app.querySelector('.about h3'),data.profile.about);
+};
+}
+// TEXT END
 load();
 </script></body></html>
