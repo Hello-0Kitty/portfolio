@@ -139,5 +139,59 @@ function bind(){
   const o=document.getElementById('out'); if(o)o.onclick=async()=>{if(db)await db.auth.signOut();admin=false;location.hash='/'};
 }
 onhashchange=()=>{editing=null;render();scrollTo(0,0)};
+// FILES START
+const baseCard=card, baseBind=bind, isPdf=u=>/\.pdf(\?|$)/i.test(u||'');
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+document.head.insertAdjacentHTML('beforeend','<style>.doc{display:flex;gap:14px;align-items:center;margin:10px 0;text-decoration:underline}.doc canvas{width:64px;border:1px solid var(--line);background:#fff}</style>');
+card=x=>{
+  const lines=(x.links||'').split('\n');
+  if(isPdf(x.photo)) lines.unshift('View PDF | '+x.photo);
+  const extra=lines.map(line=>{
+    const [label,url]=line.split('|').map(s=>(s||'').trim());
+    if(!safe(url)) return '';
+    if(/\.(jpe?g|png|gif|webp)$/i.test(url)) return `<img src="${safe(url)}" alt="${e(label)}">`;
+    return `<a class="doc" href="${safe(url)}" target="_blank">${isPdf(url)?`<canvas data-pdf="${safe(url)}" width="128" height="166"></canvas>`:''}<span>${e(label)} ↗</span></a>`;
+  }).join('');
+  return baseCard(isPdf(x.photo)?{...x,photo:''}:x).replace(/<\/article>$/,()=>extra+'</article>');
+};
+function previews(){
+  if(!window.pdfjsLib) return;
+  document.querySelectorAll('canvas[data-pdf]:not([data-done])').forEach(async c=>{
+    c.dataset.done=1;
+    try{
+      const page=await (await pdfjsLib.getDocument({url:c.dataset.pdf,isEvalSupported:false}).promise).getPage(1);
+      const view=page.getViewport({scale:128/page.getViewport({scale:1}).width});
+      c.width=view.width; c.height=view.height;
+      await page.render({canvasContext:c.getContext('2d'),viewport:view}).promise;
+    }catch(x){console.warn('No preview',x)}
+  });
+}
+const lib=document.createElement('script');
+lib.src=PDFJS+'pdf.min.js';
+lib.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';previews()};
+document.head.append(lib);
+new MutationObserver(previews).observe(app,{childList:true,subtree:true});
+bind=()=>{
+  baseBind();
+  const form=document.getElementById('entry'); if(!form)return;
+  const button=form.querySelector('.solid'), old=data.entries.find(i=>i.id===editing);
+  form.querySelector('[type=file]').closest('label').style.display='none';
+  let list=old?.links||'';
+  if(old?.photo) list=(isPdf(old.photo)?'View PDF':'Photo')+' | '+old.photo+(list?'\n'+list:'');
+  button.insertAdjacentHTML('beforebegin',field('links','Files and links, one per line: Name | https://…',list,'area')+'<label><small>Add photos or PDFs (public)</small><input type="file" id="more" multiple accept="image/*,application/pdf"></label>');
+  const submit=form.onsubmit;
+  form.onsubmit=ev=>{if(old)old.photo='';return submit(ev)};
+  form.querySelector('#more').onchange=async ev=>{
+    button.disabled=true;
+    try{
+      for(const file of ev.target.files){
+        const url=await upload(file);
+        const box=form.elements.links;
+        box.value+=(box.value?'\n':'')+file.name.replace(/\.\w+$/,'').replace(/\|/g,'-')+' | '+url;
+      }
+    }finally{button.disabled=false; ev.target.value=''}
+  };
+};
+// FILES END
 load();
 </script></body></html>
