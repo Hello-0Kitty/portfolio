@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oksana Smith · Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f9edf0;--ink:#250a14;--wine:#73123a;--mute:#6d5560;--line:#ead6dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,sans-serif}
+a{color:inherit;text-decoration:none}img,iframe{max-width:100%;display:block}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:500;line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(48px,7vw,90px)}h2{font-size:clamp(32px,4vw,48px)}h3{font-size:28px}
+small,nav .links,.btn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+small{color:var(--mute)}
+nav{position:sticky;top:0;background:#f9edf0ee;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 4vw;z-index:2}
+nav b{font:500 20px 'Cormorant Garamond',serif}nav .links{display:flex;gap:22px;overflow-x:auto;color:var(--mute);align-items:center}
+section{padding:72px 4vw;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1fr 1fr;padding:0;min-height:80vh}.hero>div{padding:56px 4vw}.hero img{width:100%;height:100%;object-fit:cover}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:end}
+.btn{display:inline-block;padding:13px 18px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin:6px 8px 0 0}
+.solid{background:var(--wine);border-color:var(--wine);color:#fff}
+.row{display:flex;gap:28px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}.row h3{margin:0;flex:1;transition:padding .2s}.row:hover h3{padding-left:8px;color:var(--wine)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:32px}.grid img,.grid iframe{width:100%;aspect-ratio:4/3;object-fit:cover;border:0;margin-bottom:12px}
+.empty{text-align:center;padding:48px;border:1px dashed var(--line);color:var(--mute)}
+footer{background:var(--ink);color:#f9edf0;padding:64px 4vw;display:grid;grid-template-columns:1fr 1fr;gap:32px}footer small{color:#c9aab6}footer a{display:block}
+form{max-width:760px;background:#fffafb;border:1px solid var(--line);padding:28px;margin:0 0 32px}
+label{display:block;margin-bottom:16px}input,textarea,select{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid var(--line);font:inherit;background:#fff}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+.hero .btn,footer h3 a{transition:color .2s,background .2s,border-color .2s}
+.hero .btn:hover,.hero .btn:focus-visible{background:#b83266;border-color:#b83266;color:#fff}
+footer h3 a:hover,footer h3 a:focus-visible{color:#f28ab2}
+@media(max-width:760px){.hero,.two,footer{grid-template-columns:1fr}}
+</style></head><body><div id="app">Loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your Supabase values here. Left blank = demo mode (saves in this browser only).
+const URL_='', KEY='';
+const db = URL_ ? supabase.createClient(URL_, KEY) : null;
+const CATS = [
+ ['awards','Awards','Awards & Honours','Prizes, honours and distinctions earned along the way.'],
+ ['competitions','Competitions','Competitions','Contests entered, teams joined and results.'],
+ ['extracurriculars','Extracurriculars','Extracurriculars','Clubs, projects and interests beyond the classroom.'],
+ ['leadership','Leadership','Leadership & Service','Roles held and communities served.'],
+ ['stem','STEM','STEM & Academics','Research, coursework and technical work.'],
+ ['speaking','Speaking','Teaching & Public Speaking','Talks, lessons and presentations.']];
+let data = {profile:{name:'Oksana Smith',based:'Jamaica',focus:'Technology, Engineering, Science',email:'oksanasmith15@gmail.com',intro:'',labels:'',photo:'',links:''},entries:[]};
+let admin=false, editing=null;
+const app=document.getElementById('app');
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const safe=u=>/^(https?:|data:image\/)/i.test(u||'')?e(u):'';
+
+async function load(){
+  try{
+    if(db){const r=await db.from('site').select('data').eq('id',1).maybeSingle(); if(r.error)throw r.error; if(r.data)data=r.data.data;
+      admin=!!(await db.auth.getSession()).data.session;}
+    else data=JSON.parse(localStorage.getItem('site'))||data;
+  }catch(x){ if(db){app.textContent='Could not load the site. Please refresh.';return} }
+  render();
+}
+async function save(next){
+  try{
+    if(db){const r=await db.from('site').upsert({id:1,data:next}); if(r.error)throw r.error}
+    else localStorage.setItem('site',JSON.stringify(next));
+    data=next; return true;
+  }catch(x){alert('Not saved: '+x.message);return false}
+}
+async function upload(file){
+  if(!db) return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});
+  const path=Date.now()+'-'+file.name.replace(/[^\w.]/g,'_');
+  const r=await db.storage.from('media').upload(path,file); if(r.error){alert(r.error.message);throw r.error}
+  return db.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+function card(x){
+  const v=(x.video||'').match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})|vimeo\.com\/(\d+)/);
+  const media=v?`<iframe allowfullscreen src="${v[1]?'https://www.youtube.com/embed/'+v[1]:'https://player.vimeo.com/video/'+v[2]}"></iframe>`:safe(x.photo)?`<img src="${safe(x.photo)}" alt="${e(x.title)}">`:'';
+  return `<article>${media}<small>${e([x.year,x.role,x.location].filter(Boolean).join(' / '))}</small><h3>${e(x.title)}</h3><p>${e(x.desc)}</p></article>`;
+}
+const field=(n,l,v,t='')=>`<label><small>${l}</small>${t==='area'?`<textarea name="${n}" rows="4">${e(v)}</textarea>`:`<input name="${n}" type="${t||'text'}" value="${e(v)}">`}</label>`;
+
+function studio(){
+  if(!admin) return `<section><form id="login"><h2>Admin sign in</h2>${db?field('email','Email','','email')+field('password','Password','','password'):'<p>Demo mode: no password yet. Changes stay in this browser.</p>'}<button class="btn solid">Sign in</button></form></section>`;
+  const p=data.profile, x=data.entries.find(i=>i.id===editing)||{};
+  return `<section><h2>Manage the portfolio</h2><a class="btn" href="#/">View site</a><button class="btn" id="out">Sign out</button></section><section>
+  <form id="profile"><h3>Profile</h3>${field('name','Name',p.name)+field('based','Based in',p.based)+field('focus','Fields of interest',p.focus)+field('email','Contact email',p.email)+field('intro','Introduction',p.intro,'area')+field('labels','Labels under your name (comma separated)',p.labels)+field('links','Links, one per line: Label | https://…',p.links,'area')+field('file','Portrait photo (public)','','file')}<button class="btn solid">Save profile</button></form>
+  <form id="entry"><h3>${x.id?'Edit entry':'New entry'}</h3>${field('title','Title',x.title)}<label><small>Category</small><select name="cat">${CATS.map(c=>`<option value="${c[0]}" ${x.cat===c[0]?'selected':''}>${e(c[2])}</option>`).join('')}</select></label>${field('year','Year',x.year)+field('role','Role',x.role)+field('location','Location',x.location)+field('desc','Description',x.desc,'area')+field('video','YouTube or Vimeo link',x.video)+field('file','Photo (public)','','file')}<label><input type="checkbox" name="star" ${x.star?'checked':''}>Show in Highlights on the home page</label><button class="btn solid">Save entry</button></form>
+  ${data.entries.map(i=>`<div class="row"><h3>${e(i.title)}</h3><button class="btn" data-edit="${i.id}">Edit</button><button class="btn" data-del="${i.id}">Delete</button></div>`).join('')}</section>`;
+}
+function render(){
+  const route=location.hash.replace(/^#\/?/,''), p=data.profile, cat=CATS.find(c=>c[0]===route);
+  if(route==='studio'){app.innerHTML=studio();return bind()}
+  const mail='mailto:'+e(p.email);
+  let body;
+  if(cat){
+    const list=data.entries.filter(x=>x.cat===route);
+    body=`<section class="two"><div><a href="#/"><small>← Index</small></a><h1>${e(cat[2])}</h1></div><p>${cat[3]}</p></section><section>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}</section>`;
+  }else{
+    const stars=data.entries.filter(x=>x.star);
+    body=`<section class="hero"><div><small>Portfolio · ${e(p.based)}</small><h1>${e(p.name)}</h1><p>${e(p.intro)}</p><p><small>${e(p.labels)}</small></p><button class="btn solid" id="work">View the work →</button><a class="btn" href="${mail}">Get in touch</a></div>${safe(p.photo)?`<img src="${safe(p.photo)}" alt="${e(p.name)}">`:'<div class="empty">Your portrait appears here.</div>'}</section>
+    <section id="index"><div class="two"><div><small>The index</small><h2>Six fields, one record.</h2></div><p>Every tab holds a different part of the story. Open any one to see the evidence behind it.</p></div>${CATS.map((c,i)=>`<a class="row" href="#/${c[0]}"><small>0${i+1}</small><h3>${e(c[2])}</h3><small>${String(data.entries.filter(x=>x.cat===c[0]).length).padStart(2,'0')} entries ↗</small></a>`).join('')}</section>
+    <section><small>Selected</small><h2>Highlights</h2>${stars.length?`<div class="grid">${stars.map(card).join('')}</div>`:'<div class="empty"><h3>Highlights are coming soon.</h3></div>'}</section>`;
+  }
+  app.innerHTML=`<nav><a href="#/"><b>${e(p.name)} .</b></a><div class="links">${CATS.map(c=>`<a href="#/${c[0]}">${c[1]}</a>`).join('')}</div></nav>${body}
+  <footer><div><small>Get in touch</small><h3><a href="${mail}">${e(p.email)}</a></h3><p>Open to conversations about study, research, collaboration and speaking.</p>${p.links.split('\n').map(l=>l.split('|')).filter(l=>safe(l[1]?.trim())).map(l=>`<a href="${safe(l[1].trim())}">${e(l[0])}</a>`).join('')}</div><div><small>Index</small>${CATS.map(c=>`<a href="#/${c[0]}">${e(c[2])}</a>`).join('')}</div></footer>`;
+  const w=document.getElementById('work'); if(w)w.onclick=()=>document.getElementById('index').scrollIntoView({behavior:'smooth'});
+}
+function bind(){
+  const on=(id,fn)=>{const f=document.getElementById(id); if(f)f.onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('.solid');b.disabled=true;try{await fn(Object.fromEntries(new FormData(f)))}finally{b.disabled=false}}};
+  on('login',async v=>{if(db){const r=await db.auth.signInWithPassword(v);if(r.error)return alert(r.error.message)}admin=true;render()});
+  on('profile',async({file,...v})=>{v.photo=file.size?await upload(file):data.profile.photo;if(await save({...data,profile:v}))render()});
+  on('entry',async({file,...v})=>{
+    if(!v.title.trim())return alert('Add a title.');
+    const old=data.entries.find(i=>i.id===editing);
+    const item={...v,star:!!v.star,id:old?.id||Date.now(),photo:file.size?await upload(file):old?.photo||''};
+    const entries=old?data.entries.map(i=>i===old?item:i):[item,...data.entries];
+    if(await save({...data,entries})){editing=null;render()}
+  });
+  app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editing=+b.dataset.edit;render();document.getElementById('entry').scrollIntoView()});
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this entry?')&&await save({...data,entries:data.entries.filter(i=>i.id!==+b.dataset.del)}))render()});
+  const o=document.getElementById('out'); if(o)o.onclick=async()=>{if(db)await db.auth.signOut();admin=false;location.hash='/'};
+}
+onhashchange=()=>{editing=null;render();scrollTo(0,0)};
+load();
+</script></body></html>
