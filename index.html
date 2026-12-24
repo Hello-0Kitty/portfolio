@@ -55,12 +55,12 @@ footer a:hover,footer a:focus-visible{color:#f28ab2}
 const URL_='https://ocexjwghsfplmpwiufiu.supabase.co', KEY='sb_publishable_r-Oqcyt7oPzfhXA3VVwkuQ_k8nTezIM';
 const db = URL_ ? supabase.createClient(URL_, KEY) : null;
 const CATS = [
- ['awards','Awards','Awards & Honours','Prizes, honours and distinctions earned along the way.'],
- ['competitions','Competitions','Competitions','Contests entered, teams joined and results.'],
- ['extracurriculars','Extracurriculars','Extracurriculars','Clubs, projects and interests beyond the classroom.'],
- ['leadership','Leadership','Leadership & Service','Roles held and communities served.'],
- ['stem','STEM','STEM & Academics','Research, coursework and technical work.'],
- ['speaking','Speaking','Teaching & Public Speaking','Talks, lessons and presentations.']];
+ ['awards','Awards','Awards & Honours'],
+ ['competitions','Competitions','Competitions'],
+ ['extracurriculars','Extracurriculars','Extracurriculars'],
+ ['leadership','Leadership','Leadership & Service'],
+ ['stem','STEM','STEM & Academics'],
+ ['speaking','Speaking','Teaching & Public Speaking']];
 let data = {profile:{name:'Oksana Smith',based:'Jamaica',focus:'Technology, Engineering, Science',email:'oksanasmith15@gmail.com',intro:'',labels:'',photo:'',links:''},entries:[]};
 let admin=false, editing=null;
 const app=document.getElementById('app');
