@@ -48,27 +48,6 @@ footer a:hover,footer a:focus-visible{color:#f28ab2}
   font-family:'Cormorant Garamond',serif;
   font-size:20px;
 }
-const oldCard=card, oldBind=bind;
-card=x=>oldCard(x).replace(/<\/article>$/,()=>(x.links||'').split('\n').map(line=>{
-  const [label,url]=line.split('|').map(s=>(s||'').trim());
-  if(!safe(url)) return '';
-  return /\.(jpe?g|png|gif|webp)$/i.test(url)?`<img src="${safe(url)}" alt="${e(label)}">`:`<p><a href="${safe(url)}" target="_blank">${e(label)} ↗</a></p>`;
-}).join('')+'</article>');
-bind=()=>{
-  oldBind();
-  const form=document.getElementById('entry'); if(!form)return;
-  const save=form.querySelector('.solid'), old=data.entries.find(i=>i.id===editing);
-  save.insertAdjacentHTML('beforebegin',field('links','Files and links, one per line: Name | https://…',old?.links,'area')+'<label><small>Add photos or PDFs (public)</small><input type="file" id="more" multiple accept="image/*,application/pdf"></label>');
-  form.querySelector('#more').onchange=async ev=>{
-    save.disabled=true;
-    try{
-      for(const file of ev.target.files){
-        const url=await upload(file);
-        form.elements.links.value+=(form.elements.links.value?'\n':'')+file.name.replace(/\|/g,'-')+' | '+url;
-      }
-    }finally{save.disabled=false; ev.target.value=''}
-  };
-};
 </style></head><body><div id="app">Loading…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
