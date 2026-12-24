@@ -24,15 +24,23 @@ footer{background:var(--ink);color:#f9edf0;padding:64px 4vw;display:grid;grid-te
 form{max-width:760px;background:#fffafb;border:1px solid var(--line);padding:28px;margin:0 0 32px}
 label{display:block;margin-bottom:16px}input,textarea,select{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid var(--line);font:inherit;background:#fff}
 input[type=checkbox]{display:inline;width:auto;margin-right:8px}
-.hero .btn,footer h3 a{transition:color .2s,background .2s,border-color .2s}
-.hero .btn:hover,.hero .btn:focus-visible{background:#b83266;border-color:#b83266;color:#fff}
+.btn,footer h3 a{transition:color .2s,background .2s,border-color .2s}
+.btn:hover,.btn:focus-visible{background:#b83266;border-color:#b83266;color:#fff}
+input::file-selector-button:hover{background:#b83266;border-color:#b83266;color:#fff}
 footer h3 a:hover,footer h3 a:focus-visible{color:#f28ab2}
 @media(max-width:760px){.hero,.two,footer{grid-template-columns:1fr}}
- .btn:hover,.btn:focus-visible,input::file-selector-button:hover{
-  background:#b83266;
-  border-color:#b83266;
-  color:#fff;
-}
+.hero .solid{background:var(--ink);border-color:var(--ink)}
+.hero .solid:hover,.hero .solid:focus-visible{background:var(--wine);border-color:var(--wine)}
+.hero a.btn:hover,.hero a.btn:focus-visible{background:transparent;border-color:var(--wine);color:var(--ink)}
+nav a,footer a{transition:color .2s}
+nav a:hover,nav a:focus-visible{color:#b83266}
+footer a:hover,footer a:focus-visible{color:#f28ab2}
+.marquee{overflow:hidden;background:var(--ink);color:#f9edf0;padding:28px 0;white-space:nowrap;border-bottom:1px solid #4a2531}
+.marquee div{display:inline-flex;animation:slide 30s linear infinite}
+.marquee span{font:32px 'Cormorant Garamond',serif;padding-left:28px}
+.marquee span::after{content:'•';color:#b83266;margin-left:28px}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee div{animation:none}}
 </style></head><body><div id="app">Loading…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -103,6 +111,7 @@ function render(){
     <section><small>Selected</small><h2>Highlights</h2>${stars.length?`<div class="grid">${stars.map(card).join('')}</div>`:'<div class="empty"><h3>Highlights are coming soon.</h3></div>'}</section>`;
   }
   app.innerHTML=`<nav><a href="#/"><b>${e(p.name)} .</b></a><div class="links">${CATS.map(c=>`<a href="#/${c[0]}">${c[1]}</a>`).join('')}</div></nav>${body}
+  <div class="marquee" aria-hidden="true"><div>${`<span>${e(p.name)}</span>`.repeat(20)}</div></div>
   <footer><div><small>Get in touch</small><h3><a href="${mail}">${e(p.email)}</a></h3><p>Open to conversations about study, research, collaboration and speaking.</p>${p.links.split('\n').map(l=>l.split('|')).filter(l=>safe(l[1]?.trim())).map(l=>`<a href="${safe(l[1].trim())}">${e(l[0])}</a>`).join('')}</div><div><small>Index</small>${CATS.map(c=>`<a href="#/${c[0]}">${e(c[2])}</a>`).join('')}</div></footer>`;
   const w=document.getElementById('work'); if(w)w.onclick=()=>document.getElementById('index').scrollIntoView({behavior:'smooth'});
 }
