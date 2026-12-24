@@ -110,7 +110,7 @@ function render(){
   let body;
   if(cat){
     const list=data.entries.filter(x=>x.cat===route);
-    body=`<section class="two"><div><a href="#/"><small>← Index</small></a><h1>${e(cat[2])}</h1></div><p>${cat[3]}</p></section><section>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}</section>`;
+    body=`<section class="two"><div><a href="#/"><small>← Index</small></a><h1>${e(cat[2])}</h1></div><p>${cat[3]||''}</p></section><section>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}</section>`;
   }else{
     const stars=data.entries.filter(x=>x.star);
     body=`<section class="hero"><div><small>Portfolio · ${e(p.based)}</small><h1>${e(p.name)}</h1><p>${e(p.intro)}</p><p><small>${e(p.labels)}</small></p><button class="btn solid" id="work">View Categories →</button><a class="btn" href="${mail}">Get in touch</a></div>${safe(p.photo)?`<img src="${safe(p.photo)}" alt="${e(p.name)}">`:'<div class="empty">Your portrait appears here.</div>'}</section>
