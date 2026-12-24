@@ -120,7 +120,7 @@ function render(){
   }
   app.innerHTML=`<nav><a href="#/"><b>${e(p.name)} .</b></a><div class="links">${CATS.map(c=>`<a href="#/${c[0]}">${c[1]}</a>`).join('')}</div></nav>${body}
   <div class="marquee" aria-hidden="true"><div>${`<span>${e(p.name)}</span>`.repeat(20)}</div></div>
-  <footer><div><small>Get in touch</small><h3><a href="${mail}">${e(p.email)}</a></h3><p>Open to conversations about study, research, collaboration and speaking.</p>${p.links.split('\n').map(l=>l.split('|')).filter(l=>safe(l[1]?.trim())).map(l=>`<a href="${safe(l[1].trim())}">${e(l[0])}</a>`).join('')}</div><div><small>Index</small>${CATS.map(c=>`<a href="#/${c[0]}">${e(c[2])}</a>`).join('')}</div></footer>`;
+  <footer><div><small>Get in touch</small><h3><a href="${mail}">${e(p.email)}</a></h3><p>Open to conversations about study, research, collaboration, speaking, and more.</p>${p.links.split('\n').map(l=>l.split('|')).filter(l=>safe(l[1]?.trim())).map(l=>`<a href="${safe(l[1].trim())}">${e(l[0])}</a>`).join('')}</div><div><small>Index</small>${CATS.map(c=>`<a href="#/${c[0]}">${e(c[2])}</a>`).join('')}</div></footer>`;
   const w=document.getElementById('work'); if(w)w.onclick=()=>document.getElementById('index').scrollIntoView({behavior:'smooth'});
 }
 function bind(){
