@@ -193,5 +193,48 @@ bind=()=>{
   };
 };
 // FILES END
+// PREVIEWS START
+{
+const filesBind=bind;
+document.head.insertAdjacentHTML('beforeend','<style>.item{display:flex;gap:12px;align-items:center;margin-bottom:10px}.item .thumb{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);flex:none;text-align:center;line-height:64px;background:#fff}.item input{margin:0;flex:1;min-width:0}.item .btn{margin:0}</style>');
+bind=()=>{
+  filesBind();
+  const form=document.getElementById('entry'); if(!form)return;
+  const box=form.elements.links, more=form.querySelector('#more');
+  box.closest('label').style.display='none';
+  more.closest('label').insertAdjacentHTML('beforebegin','<small>Your files and links</small><div id="list"></div><label><small>Add a website link</small><input id="lname" placeholder="Title, e.g. News article"><input id="lurl" placeholder="https://…"></label><p><button type="button" class="btn" id="ladd">Add link</button></p>');
+  const list=form.querySelector('#list'), lname=form.querySelector('#lname'), lurl=form.querySelector('#lurl');
+  const lines=()=>box.value.split('\n').filter(l=>l.includes('|'));
+  const split=l=>{const i=l.indexOf('|');return [l.slice(0,i).trim(),l.slice(i+1).trim()]};
+  const draw=()=>{
+    list.innerHTML=lines().map((l,i)=>{
+      const [name,url]=split(l);
+      const thumb=/\.(jpe?g|png|gif|webp)$/i.test(url)||url.startsWith('data:image')?`<img class="thumb" src="${safe(url)}" alt="">`
+        :/\.pdf(\?|$)/i.test(url)?`<canvas class="thumb" data-pdf="${safe(url)}"></canvas>`:'<span class="thumb">🔗</span>';
+      return `<div class="item">${thumb}<input data-i="${i}" value="${e(name)}" aria-label="Title"><a class="btn" href="${safe(url)}" target="_blank">Open</a><button type="button" class="btn" data-x="${i}">Remove</button></div>`;
+    }).join('')||'<p>Nothing added yet.</p>';
+    list.querySelectorAll('[data-i]').forEach(input=>input.oninput=()=>{
+      const all=lines(), i=+input.dataset.i;
+      all[i]=input.value.replace(/\|/g,'-')+' | '+split(all[i])[1];
+      box.value=all.join('\n');
+    });
+    list.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{
+      box.value=lines().filter((l,i)=>i!==+b.dataset.x).join('\n'); draw();
+    });
+  };
+  const add=()=>{
+    let url=lurl.value.trim(); if(!url)return;
+    if(!/^https?:\/\//i.test(url)) url='https://'+url;
+    box.value=[...lines(),(lname.value.trim()||'Website').replace(/\|/g,'-')+' | '+url].join('\n');
+    lname.value=lurl.value=''; draw();
+  };
+  form.querySelector('#ladd').onclick=add;
+  lname.onkeydown=lurl.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();add()}};
+  const uploadFiles=more.onchange;
+  more.onchange=async ev=>{try{await uploadFiles(ev)}finally{draw()}};
+  draw();
+};
+}
+// PREVIEWS END
 load();
 </script></body></html>
